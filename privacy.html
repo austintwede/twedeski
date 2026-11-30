@@ -14,7 +14,7 @@
         <a href="./">TwedeSki</a>
       </header>
       <h1>Privacy policy</h1>
-      <p class="muted">Last updated November 19, 2026</p>
+      <p class="muted">Last updated November 29, 2026</p>
 
       <p>
         TwedeSki is a ski journal app made by Austin Twede. This policy explains what the app
@@ -26,7 +26,10 @@
       <p>
         When you first open TwedeSki it creates an account for you without asking for anything.
         If you choose to save your account, we store your email address so you can sign in on a
-        new phone. Your profile holds the name you enter, a friend code, and your resort wish list.
+        new phone. Your profile holds the name you enter, a friend code, an optional profile photo,
+        your resort wish list and your settings. Your friends and the people on your trips see your
+        name and profile photo. Unless you hide yourself in Settings, people using TwedeSki can find
+        your name to send you a friend request.
       </p>
 
       <h2>Location</h2>
@@ -34,26 +37,42 @@
         <li>
           <strong>While you record a ski day</strong>, TwedeSki uses your precise location, including
           in the background with the screen off, to track your runs, lifts, climbs, vertical and
-          speed. Your GPS track is saved on your phone. The day's totals (runs, vertical, top speed,
-          distance), its date and resort, and for backcountry days the general place you started,
-          are saved to your account and visible to your friends.
+          speed. Your GPS track and the day's totals are saved to your account so they're backed up.
         </li>
         <li>
-          <strong>Live sharing is off unless you turn it on.</strong> For each day you choose who can
-          see where you are: only you (the default), your friends, or everyone at that resort
-          (without your name). When you share, your current position and today's track are sent to
-          our server and removed when you stop recording.
+          <strong>You choose who sees each day:</strong> only you, your friends (the starting setting,
+          which you can change in Settings), or everyone. Friends see the day's totals and the track
+          you share. Days shared with everyone can show their track, without your name, to other
+          TwedeSki users on the resort map.
+        </li>
+        <li>
+          <strong>Live location</strong> is only sent while you record a day shared with friends or
+          everyone. Friends see where you are; for everyone, your position shows without your name.
+          It's removed when you finish.
+        </li>
+        <li>
+          <strong>Catch my day</strong>, if you turn it on, logs where you go from midnight so a
+          forgotten recording can be recovered. The log is private to you.
         </li>
         <li>
           <strong>Arrival reminders</strong>, if you turn them on, use your location in the background
-          to notice when you reach a ski resort and remind you to record. This happens on your phone;
-          your location is not sent anywhere for reminders.
+          to notice when you reach a ski resort and remind you to record. This happens on your phone.
         </li>
         <li>
           When you start recording or sort resorts by distance, your location is used on your phone
           to find the nearest resort.
         </li>
       </ul>
+
+      <h2>Photos and camera</h2>
+      <p>
+        The camera scans friends' QR codes (those images never leave your phone) and takes photos for
+        your ski days. Photos you take, and photos you choose from your phone, are uploaded to your
+        account with the time and place they were taken, so they can be pinned on your track. Each
+        photo has its own setting: only you, your friends, or everyone using TwedeSki. Photos you add
+        to a trip album are seen by the people on that trip. TwedeSki only sees the photos you pick;
+        it never reads the rest of your photo library.
+      </p>
 
       <h2>Contacts</h2>
       <p>
@@ -63,48 +82,77 @@
         Invites you send go through your own messaging app.
       </p>
 
-      <h2>Camera</h2>
-      <p>The camera is used only to scan a friend's QR code. Images never leave your phone.</p>
-
       <h2>What you write</h2>
       <p>
-        Resorts you've skied, ski days, journal notes, reviews, deals, prices you paid and your wish
-        list are saved to your account so they're backed up and your friends can see them. Only
-        people you've added as friends can see them.
+        Resorts you've skied, ski days, journal notes, reviews, deals, prices you paid, trips and
+        your wish list are saved to your account so they're backed up. Your friends can see them,
+        and the people on a trip see that trip. Private notes are seen only by you. Comments you
+        leave on a day are seen by everyone who can see that day.
       </p>
       <p>
         Feedback you send from the 💬 button goes to the developer with your name, the screen you
-        sent it from and the app version. It's read with the help of an AI assistant (Claude, by
-        Anthropic) to make the changes you ask for. Don't put private details in feedback.
+        sent it from, an optional screenshot and the app version. It's read with the help of an AI
+        assistant (Claude, by Anthropic) to make the changes you ask for. Don't put private details
+        in feedback.
+      </p>
+
+      <h2>Reports and blocking</h2>
+      <p>
+        If you report a comment, photo or person, we store the report, who sent it, whose content it
+        was, and a copy of what it said, so the developer can review it. If you block someone, we
+        store that you blocked them so the block can be enforced. The person you report or block is
+        not told.
+      </p>
+
+      <h2>Health Connect (Android)</h2>
+      <p>
+        If you turn it on, TwedeSki writes your recorded ski days to Health Connect on your phone as
+        skiing sessions with their distance and elevation gained, so other fitness apps can count
+        them. TwedeSki only writes this data; it doesn't read any health data, and nothing from
+        Health Connect is sent to us or anyone else.
+      </p>
+
+      <h2>Notifications</h2>
+      <p>
+        TwedeSki can notify you when someone adds you, when a friend starts skiing, saves a day or
+        adds photos, when someone comments on your day, when GPS stops while you record, and when
+        you're at a resort. To send notifications that arrive right away, we store your phone's push
+        token with your notification settings, and deliver them through Expo's push service and
+        Google's or Apple's notification service. You can turn each kind off in Settings.
       </p>
 
       <h2>Services we use</h2>
       <ul>
-        <li><strong>Supabase</strong> hosts your account and data.</li>
-        <li><strong>Expo</strong> delivers app updates.</li>
+        <li><strong>Supabase</strong> hosts your account, data and photos.</li>
         <li>
-          <strong>Open-Meteo</strong> provides weather and snow; we send it a resort's (or a
-          backcountry spot's) coordinates and date, not who you are.
+          <strong>Expo</strong> delivers app updates and push notifications, through
+          <strong>Firebase Cloud Messaging</strong> (Google) and the
+          <strong>Apple Push Notification service</strong>.
         </li>
         <li>
-          <strong>OpenTopoMap and OpenSnowMap</strong> provide map images; your phone requests the
-          map area you're looking at.
+          <strong>Weather and snow:</strong> Open-Meteo, the US National Weather Service and USDA
+          snow stations. We send a resort's (or a backcountry spot's) coordinates and date, not who
+          you are.
         </li>
+        <li>
+          <strong>Avalanche.org</strong> provides avalanche danger; the app downloads the forecast
+          zones and finds yours on your phone.
+        </li>
+        <li>
+          <strong>Maps:</strong> OpenTopoMap, OpenSnowMap, OpenFreeMap, USGS, EOX, AWS terrain tiles,
+          OpenStreetMap (Overpass), OpenSkiMap and skimap.org provide map images, ski runs and trail
+          maps; your phone requests the area or resort you're looking at.
+        </li>
+        <li><strong>status.live</strong> provides whether resorts are open; we send which resorts.</li>
       </ul>
       <p>These services receive your IP address when your phone connects to them, as any website would.</p>
-
-      <h2>Notifications</h2>
-      <p>
-        TwedeSki can notify you when a friend adds you, when a friend logs a ski day or starts
-        skiing, and when you're at a resort. These are created on your phone.
-      </p>
 
       <h2>Deleting your data</h2>
       <p>
         In the app, go to Me → Settings → Delete account. This permanently deletes your account and
-        everything in it from our server and from your phone. If you no longer have the app, see
-        <a href="delete-account.html">how to request deletion</a>. You can also export everything
-        you've saved from Settings at any time.
+        everything in it, including your photos, from our server and from your phone. If you no
+        longer have the app, see <a href="delete-account.html">how to request deletion</a>. You can
+        also export everything you've saved from Settings at any time.
       </p>
 
       <h2>Children</h2>
