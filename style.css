@@ -63,6 +63,32 @@ li {
 .muted {
   color: var(--muted);
 }
+.small {
+  font-size: 15px;
+}
+.get {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 24px 0 4px;
+}
+/* Navy on orange: white on this orange is too faint to read comfortably. */
+.button {
+  display: inline-block;
+  padding: 12px 22px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #0e1b2c;
+  font-weight: 700;
+  text-decoration: none;
+}
+.button:hover {
+  filter: brightness(1.08);
+}
+.button:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
 .card {
   background: var(--card);
   border: 1px solid var(--border);
