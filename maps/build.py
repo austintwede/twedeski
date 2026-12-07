@@ -2,7 +2,7 @@
 
 out/ut-map.pmtiles   roads, trails, water, land, places and peaks (OpenStreetMap, from Protomaps)
 out/ut-dem.pmtiles   elevation (Mapterhorn)
-out/ut-runs.json     ski runs and lifts (OpenStreetMap), by zoom-10 map square
+out/ut-runs.json     ski runs and lifts (OpenStreetMap), by zoom-10 map square, and named peaks
 out/ut.json          the state's name and where it is
 """
 import datetime, json, math, os, subprocess, sys, time, urllib.parse, urllib.request
@@ -52,7 +52,10 @@ cut('https://download.mapterhorn.com/planet.pmtiles', f'out/{low}-dem.pmtiles', 
 LIFTS = {'chair_lift', 'gondola', 'cable_car', 'mixed_lift', 'drag_lift', 't-bar', 'j-bar', 'platter', 'rope_tow', 'magic_carpet'}
 SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
 box = f'{south:.4f},{west:.4f},{north:.4f},{east:.4f}'
-query = f'[out:json][timeout:180];(way["piste:type"="downhill"]({box});way["aerialway"]({box}););out tags geom;'
+query = (
+    f'[out:json][timeout:180];(way["piste:type"="downhill"]({box});way["aerialway"]({box}););out tags geom;'
+    f'node["natural"~"^(peak|volcano)$"]["name"]({box});out;'
+)
 ways = None
 for attempt in range(9):
     try:
@@ -73,8 +76,20 @@ def cell(lat, lon):
     return f'{CELL_ZOOM}/{int((lon + 180) / 360 * n)}/{int((0.5 - math.log((1 + s) / (1 - s)) / (4 * math.pi)) * n)}'
 
 
+def meters(text):
+    try:
+        return round(float(str(text).split()[0].replace(',', '')))
+    except (ValueError, IndexError):
+        return None
+
+
+peaks = []
 cells = {}
 for way in ways:
+    if way['type'] == 'node':
+        tags = way['tags']
+        peaks.append([round(way['lon'], 5), round(way['lat'], 5), tags.get('name:en') or tags['name'], meters(tags.get('ele'))])
+        continue
     points, tags = way.get('geometry') or [], way.get('tags') or {}
     if len(points) < 2:
         continue
@@ -87,7 +102,7 @@ for way in ways:
         item = {'k': 'run', 'd': tags.get('piste:difficulty', ''), 'n': tags.get('piste:name') or tags.get('name', ''), 'c': line, 'a': int(tags.get('area') == 'yes')}
     middle = line[len(line) // 2]
     cells.setdefault(cell(middle[1], middle[0]), []).append(item)
-json.dump(cells, open(f'out/{low}-runs.json', 'w'), separators=(',', ':'))
+json.dump({'cells': cells, 'peaks': peaks}, open(f'out/{low}-runs.json', 'w'), separators=(',', ':'))
 json.dump({'id': low, 'name': name, 'west': round(west, 3), 'south': round(south, 3), 'east': round(east, 3), 'north': round(north, 3)}, open(f'out/{low}.json', 'w'))
 os.remove('out/region.geojson')
-print({f: os.path.getsize('out/' + f) for f in os.listdir('out')}, 'runs and lifts:', sum(map(len, cells.values())))
+print({f: os.path.getsize('out/' + f) for f in os.listdir('out')}, 'runs and lifts:', sum(map(len, cells.values())), 'peaks:', len(peaks))
