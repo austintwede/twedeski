@@ -51,21 +51,30 @@ cut('https://download.mapterhorn.com/planet.pmtiles', f'out/{low}-dem.pmtiles', 
 # Ski runs and lifts, as the app's map keeps them.
 LIFTS = {'chair_lift', 'gondola', 'cable_car', 'mixed_lift', 'drag_lift', 't-bar', 'j-bar', 'platter', 'rope_tow', 'magic_carpet'}
 SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
-def ask(box):
+def ask(s0, w0, s1, w1):
+    """Everything in a box. When the servers can't manage it, a quarter of it at a time."""
+    box = f'{s0:.4f},{w0:.4f},{s1:.4f},{w1:.4f}'
     query = (
         f'[out:json][timeout:120];(way["piste:type"="downhill"]({box});way["aerialway"]({box}););out tags geom;'
         f'node["natural"~"^(peak|volcano)$"]["name"]({box});out;'
     )
-    for attempt in range(12):
+    small = s1 - s0 < 0.8
+    for attempt in range(10 if small else 4):
         try:
-            answer = json.loads(get(SERVERS[attempt % 3], urllib.parse.urlencode({'data': query}).encode(), 150))
+            # The main server, with another tried every third time.
+            server = SERVERS[0] if attempt % 3 < 2 else SERVERS[1 + attempt // 3 % 2]
+            answer = json.loads(get(server, urllib.parse.urlencode({'data': query}).encode(), 150))
             if 'remark' in answer:
                 raise RuntimeError(answer['remark'])
+            time.sleep(2)
             return answer['elements']
         except Exception as error:
             print('Runs:', box, error, flush=True)
-            time.sleep(15 + 10 * attempt)
-    sys.exit('Could not get the ski runs')
+            time.sleep(15 + 15 * attempt)
+    if small:
+        sys.exit('Could not get the ski runs')
+    sm, wm = (s0 + s1) / 2, (w0 + w1) / 2
+    return ask(s0, w0, sm, wm) + ask(s0, wm, sm, w1) + ask(sm, w0, s1, wm) + ask(sm, wm, s1, w1)
 
 
 # A few degrees at a time: the free servers give up on a big state all at once.
@@ -77,9 +86,8 @@ for row in range(rows):
         s1, w1 = s0 + (north - south) / rows, w0 + (east - west) / columns
         if not area.intersects(square(w0, s0, w1, s1)):
             continue
-        for thing in ask(f'{s0:.4f},{w0:.4f},{s1:.4f},{w1:.4f}'):
+        for thing in ask(s0, w0, s1, w1):
             found[(thing['type'], thing['id'])] = thing
-        time.sleep(2)
 ways = list(found.values())
 
 
