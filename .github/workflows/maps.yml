@@ -1,0 +1,55 @@
+# Makes the offline map files TwedeSki downloads, one set per state, and puts them on the "maps" release.
+name: Offline maps
+on:
+  workflow_dispatch:
+    inputs:
+      states:
+        description: State codes with spaces between, or all
+        default: all
+permissions:
+  contents: write
+env:
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      states: ${{ steps.pick.outputs.states }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: pick
+        env:
+          WANTED: ${{ inputs.states }}
+        run: |
+          if [ "$WANTED" = all ]; then states=$(jq -c keys maps/states.json); else states=$(jq -cn --arg s "$WANTED" '$s | ascii_upcase | split(" ") | map(select(. != ""))'); fi
+          echo "states=$states" >> "$GITHUB_OUTPUT"
+          gh release view maps > /dev/null 2>&1 || gh release create maps --title "Offline maps" --notes "Map files the TwedeSki app downloads for use without a signal. Map data © OpenStreetMap contributors (ODbL), prepared by Protomaps. Elevation © Mapterhorn and its sources."
+  build:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        state: ${{ fromJson(needs.list.outputs.states) }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q shapely
+      - run: gh release download -R protomaps/go-pmtiles v1.31.2 --pattern '*Linux_x86_64.tar.gz' -O - | tar xz pmtiles
+      - run: python maps/build.py ${{ matrix.state }}
+      - run: for i in 1 2 3; do gh release upload maps out/* --clobber && exit 0; sleep 20; done; exit 1
+  manifest:
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p infos && gh release download maps --pattern '??.json' -D infos
+          gh release view maps --json assets --jq '[.assets[] | {key: .name, value: {size, updatedAt}}] | from_entries' > sizes.json
+          jq -n --slurpfile sizes sizes.json '[inputs] | map(. as $s | $sizes[0] as $z
+            | select($z[$s.id + "-map.pmtiles"] and $z[$s.id + "-dem.pmtiles"] and $z[$s.id + "-runs.json"])
+            | . + {map: $z[$s.id + "-map.pmtiles"].size, dem: $z[$s.id + "-dem.pmtiles"].size, runs: $z[$s.id + "-runs.json"].size, made: $z[$s.id + "-map.pmtiles"].updatedAt})
+            | sort_by(.name) | {states: .}' infos/*.json > states.json
+          cat states.json && gh release upload maps states.json --clobber
