@@ -6,7 +6,7 @@ out/ut-runs.json     ski runs and lifts (OpenStreetMap), by zoom-10 map square, 
 out/ut.json          the state's name and where it is
 """
 import datetime, json, math, os, subprocess, sys, time, urllib.parse, urllib.request
-from shapely.geometry import mapping, shape
+from shapely.geometry import box as square, mapping, shape
 
 code = sys.argv[1]
 name = json.load(open('maps/states.json'))[code]
@@ -51,24 +51,36 @@ cut('https://download.mapterhorn.com/planet.pmtiles', f'out/{low}-dem.pmtiles', 
 # Ski runs and lifts, as the app's map keeps them.
 LIFTS = {'chair_lift', 'gondola', 'cable_car', 'mixed_lift', 'drag_lift', 't-bar', 'j-bar', 'platter', 'rope_tow', 'magic_carpet'}
 SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
-box = f'{south:.4f},{west:.4f},{north:.4f},{east:.4f}'
-query = (
-    f'[out:json][timeout:180];(way["piste:type"="downhill"]({box});way["aerialway"]({box}););out tags geom;'
-    f'node["natural"~"^(peak|volcano)$"]["name"]({box});out;'
-)
-ways = None
-for attempt in range(9):
-    try:
-        answer = json.loads(get(SERVERS[attempt % 3], urllib.parse.urlencode({'data': query}).encode()))
-        if 'remark' in answer:
-            raise RuntimeError(answer['remark'])
-        ways = answer['elements']
-        break
-    except Exception as error:
-        print('Runs:', error)
-        time.sleep(20 + 20 * attempt)
-if ways is None:
+def ask(box):
+    query = (
+        f'[out:json][timeout:120];(way["piste:type"="downhill"]({box});way["aerialway"]({box}););out tags geom;'
+        f'node["natural"~"^(peak|volcano)$"]["name"]({box});out;'
+    )
+    for attempt in range(12):
+        try:
+            answer = json.loads(get(SERVERS[attempt % 3], urllib.parse.urlencode({'data': query}).encode(), 150))
+            if 'remark' in answer:
+                raise RuntimeError(answer['remark'])
+            return answer['elements']
+        except Exception as error:
+            print('Runs:', box, error, flush=True)
+            time.sleep(15 + 10 * attempt)
     sys.exit('Could not get the ski runs')
+
+
+# A few degrees at a time: the free servers give up on a big state all at once.
+found = {}
+rows, columns = math.ceil((north - south) / 2.5), math.ceil((east - west) / 2.5)
+for row in range(rows):
+    for column in range(columns):
+        s0, w0 = south + (north - south) * row / rows, west + (east - west) * column / columns
+        s1, w1 = s0 + (north - south) / rows, w0 + (east - west) / columns
+        if not area.intersects(square(w0, s0, w1, s1)):
+            continue
+        for thing in ask(f'{s0:.4f},{w0:.4f},{s1:.4f},{w1:.4f}'):
+            found[(thing['type'], thing['id'])] = thing
+        time.sleep(2)
+ways = list(found.values())
 
 
 def cell(lat, lon):
