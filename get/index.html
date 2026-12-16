@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Get TwedeSki</title>
+    <meta name="description" content="Tracks your ski days on its own: runs, lifts, vertical and speed on a topo map. Free on iPhone and Android." />
+    <meta property="og:title" content="TwedeSki: Ski Journal" />
+    <meta property="og:description" content="Tracks your ski days on its own: runs, lifts, vertical and speed on a topo map. Free on iPhone and Android." />
+    <meta property="og:image" content="https://austintwede.github.io/twedeski/icon.png" />
+    <meta property="og:url" content="https://austintwede.github.io/twedeski/get/" />
+    <link rel="icon" href="../icon.png" />
+    <link rel="stylesheet" href="../style.css" />
+    <script>
+      // The link to share: phones go straight to their store, computers see both buttons.
+      (function () {
+        var agent = navigator.userAgent;
+        // iPads report themselves as a Mac; a Mac with a touch screen is an iPad.
+        var apple = /iPhone|iPad|iPod/.test(agent) || (/Macintosh/.test(agent) && navigator.maxTouchPoints > 1);
+        if (apple) location.replace('https://apps.apple.com/app/id6843211850');
+        else if (/Android/.test(agent)) location.replace('https://play.google.com/store/apps/details?id=com.twedes.skiing');
+      })();
+    </script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="../icon.png" alt="" />
+        <a href="../">TwedeSki</a>
+      </header>
+      <h1>Get TwedeSki</h1>
+      <p class="muted">
+        It tracks your ski days on its own: runs, lifts, vertical and speed, on a topo map you can
+        compare with friends.
+      </p>
+      <div class="get">
+        <a class="button" href="https://apps.apple.com/app/id6843211850">Download on the App Store</a>
+        <a class="button" href="https://play.google.com/store/apps/details?id=com.twedes.skiing">Get it on Google Play</a>
+      </div>
+      <p class="muted small">Free on iPhone and Android.</p>
+      <p><a href="../">More about TwedeSki</a></p>
+    </main>
+  </body>
+</html>
