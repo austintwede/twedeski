@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex" />
+    <title>Pick a new password · TwedeSki</title>
+    <link rel="icon" href="../icon.png" />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="../icon.png" alt="" />
+        <a href="../">TwedeSki</a>
+      </header>
+
+      <section id="choose" hidden>
+        <h1>Pick a new password</h1>
+        <p class="muted" id="for"></p>
+        <form id="form">
+          <label for="password">New password</label>
+          <input id="password" type="password" autocomplete="new-password" minlength="8" required />
+          <label class="check"><input id="show" type="checkbox" /> Show password</label>
+          <p class="problem" id="problem" hidden></p>
+          <div><button class="button" id="save" type="submit">Save new password</button></div>
+        </form>
+        <p class="muted small">Use at least 8 characters.</p>
+      </section>
+
+      <section id="done" hidden>
+        <h1>Password changed</h1>
+        <p>Open TwedeSki and sign in with your email and your new password.</p>
+        <div class="get" id="open-app" hidden><a class="button" href="twedes://">Open TwedeSki</a></div>
+      </section>
+
+      <section id="expired" hidden>
+        <h1>That link didn’t work</h1>
+        <p id="expired-why">It may have expired or already been used.</p>
+        <p>
+          Get a new one in TwedeSki: on the sign-in screen, type your email and tap Forgot password. Use the newest
+          email’s link.
+        </p>
+      </section>
+
+      <section id="empty" hidden>
+        <h1>Reset your password</h1>
+        <p>
+          In TwedeSki, type your email on the sign-in screen and tap Forgot password. We’ll email you a link that opens
+          this page so you can pick a new one.
+        </p>
+      </section>
+
+      <p><a href="../">More about TwedeSki</a></p>
+    </main>
+    <script>
+      (function () {
+        var SUPABASE_URL = 'https://oheoftdnplhodabztlcd.supabase.co';
+        // The public key that ships inside the app; what an account can do is set by the
+        // database's own rules, and this page only changes the password of the account the
+        // emailed link signed in.
+        var SUPABASE_KEY = 'sb_publishable_vghfdYcp2Qh4thrq5z-Wvg__UbOrx5i';
+
+        // The link from the email arrives with a sign-in for this one change after the #.
+        var params = new URLSearchParams(location.hash.slice(1));
+        var token = params.get('access_token');
+        var problem = params.get('error_description');
+        // Take it out of the address bar and history right away.
+        if (location.hash) history.replaceState(null, '', location.pathname);
+
+        function show(id) {
+          ['choose', 'done', 'expired', 'empty'].forEach(function (section) {
+            document.getElementById(section).hidden = section !== id;
+          });
+        }
+
+        if (problem) {
+          document.getElementById('expired-why').textContent = problem.replace(/\+/g, ' ') + '.';
+          return show('expired');
+        }
+        if (!token) return show('empty');
+
+        try {
+          var payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+          if (payload.exp && payload.exp * 1000 < Date.now()) return show('expired');
+          if (payload.email) document.getElementById('for').textContent = 'For ' + payload.email;
+        } catch (error) {
+          // Unreadable; the server decides.
+        }
+        show('choose');
+
+        var input = document.getElementById('password');
+        document.getElementById('show').addEventListener('change', function (event) {
+          input.type = event.target.checked ? 'text' : 'password';
+        });
+
+        var form = document.getElementById('form');
+        var save = document.getElementById('save');
+        var message = document.getElementById('problem');
+        form.addEventListener('submit', function (event) {
+          event.preventDefault();
+          var password = input.value;
+          message.hidden = true;
+          if (password.length < 8) {
+            message.textContent = 'Use at least 8 characters.';
+            message.hidden = false;
+            return;
+          }
+          save.disabled = true;
+          save.textContent = 'Saving…';
+          var headers = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' };
+          fetch(SUPABASE_URL + '/auth/v1/user', { method: 'PUT', headers: headers, body: JSON.stringify({ password: password }) })
+            .then(function (response) {
+              return response.json().then(function (body) {
+                if (!response.ok) throw new Error(body.msg || body.message || body.error_description || 'That didn’t work.');
+              });
+            })
+            .then(function () {
+              // That sign-in was only for this change; end it.
+              fetch(SUPABASE_URL + '/auth/v1/logout?scope=local', { method: 'POST', headers: headers }).catch(function () {});
+              token = null;
+              input.value = '';
+              if (/iPhone|iPad|iPod|Android/.test(navigator.userAgent)) document.getElementById('open-app').hidden = false;
+              show('done');
+            })
+            .catch(function (error) {
+              var text = error.message || '';
+              if (/different from the old/i.test(text)) text = 'That’s your current password. Pick a new one.';
+              else if (/expired|invalid|jwt|session/i.test(text)) return show('expired');
+              else if (/failed to fetch|network/i.test(text)) text = 'No internet connection. Connect and try again.';
+              message.textContent = text;
+              message.hidden = false;
+              save.disabled = false;
+              save.textContent = 'Save new password';
+            });
+        });
+      })();
+    </script>
+  </body>
+</html>

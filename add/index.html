@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Add a friend on TwedeSki</title>
+    <meta name="description" content="Your friend invited you to TwedeSki: it tracks your ski days on its own and shows your friends when you're out skiing." />
+    <meta property="og:title" content="Join me on TwedeSki" />
+    <meta property="og:description" content="It tracks your ski days on its own and shows your friends when you're out skiing. Free on iPhone and Android." />
+    <meta property="og:image" content="https://austintwede.github.io/twedeski/icon.png" />
+    <link rel="icon" href="../icon.png" />
+    <link rel="stylesheet" href="../style.css" />
+    <script>
+      // On an iPhone, Safari's banner at the top says Open (TwedeSki installed) or Get, and Open
+      // goes straight to adding your friend. It has to be in the page as it loads.
+      (function () {
+        var code = (new URLSearchParams(location.search).get('code') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (code.length === 8 && /iPhone|iPad|iPod/.test(navigator.userAgent)) {
+          document.write('<meta name="apple-itunes-app" content="app-id=6843211850, app-argument=twedes://add/' + code + '" />');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="../icon.png" alt="" />
+        <a href="../">TwedeSki</a>
+      </header>
+      <h1 id="title">You’re invited to TwedeSki</h1>
+      <p class="muted" id="lede">
+        It tracks your ski days on its own and shows your friends when you’re out skiing. Add your friend to compare
+        days and find each other on the mountain.
+      </p>
+
+      <section id="android" hidden>
+        <div class="get"><a class="button big" id="android-add" href="#">Add your friend</a></div>
+        <p class="muted small">
+          Opens TwedeSki to add them. Don’t have TwedeSki yet? This gets it free from Google Play first, and you can
+          add them as soon as you’ve set it up.
+        </p>
+      </section>
+
+      <section id="iphone" hidden>
+        <ol class="steps">
+          <li>
+            <strong>Get TwedeSki.</strong> It’s free.
+            <div class="get"><a class="button" href="https://apps.apple.com/app/id6843211850">Download on the App Store</a></div>
+          </li>
+          <li><strong>Open TwedeSki and set it up.</strong></li>
+          <li>
+            <strong>Come back to this page and tap <span class="add-label">Add your friend</span>.</strong>
+            <div class="get"><a class="button secondary add-label" id="iphone-add" href="#">Add your friend</a></div>
+          </li>
+        </ol>
+        <p class="muted small">Already have TwedeSki? Just tap <span class="add-label">Add your friend</span>.</p>
+      </section>
+
+      <section id="computer" hidden>
+        <p>Open this link on your phone. Don’t have TwedeSki yet? It’s free:</p>
+        <div class="get">
+          <a class="button" href="https://apps.apple.com/app/id6843211850">Download on the App Store</a>
+          <a class="button" href="https://play.google.com/store/apps/details?id=com.twedes.skiing">Get it on Google Play</a>
+        </div>
+      </section>
+
+      <div class="card" id="code-card" hidden>
+        <p class="small muted code-label">Friend code</p>
+        <p class="code-value" id="code"></p>
+        <p class="small muted">
+          You can also type it in TwedeSki: Friends → Find friends.
+          <button class="link" id="copy" type="button">Copy code</button>
+        </p>
+      </div>
+
+      <section id="missing" hidden>
+        <p class="problem">This link is missing its friend code. Ask your friend to send it again.</p>
+        <div class="get">
+          <a class="button" href="https://apps.apple.com/app/id6843211850">Download on the App Store</a>
+          <a class="button" href="https://play.google.com/store/apps/details?id=com.twedes.skiing">Get it on Google Play</a>
+        </div>
+      </section>
+
+      <p><a href="../">More about TwedeSki</a></p>
+    </main>
+    <script>
+      (function () {
+        var params = new URLSearchParams(location.search);
+        var code = (params.get('code') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (code.length !== 8) {
+          document.getElementById('missing').hidden = false;
+          return;
+        }
+        var name = '';
+        try {
+          name = decodeURIComponent(location.hash.slice(1)).trim().slice(0, 40);
+        } catch (error) {
+          name = '';
+        }
+        var agent = navigator.userAgent;
+        // ?os=android or ?os=ios shows that phone's version (for checking the page on a computer).
+        var os = params.get('os');
+        var apple = os ? os === 'ios' : /iPhone|iPad|iPod/.test(agent) || (/Macintosh/.test(agent) && navigator.maxTouchPoints > 1);
+        var android = os ? os === 'android' : /Android/.test(agent);
+
+        if (name) {
+          document.title = 'Add ' + name + ' on TwedeSki';
+          document.getElementById('title').textContent = name + ' invited you to TwedeSki';
+          document.getElementById('lede').textContent =
+            'It tracks your ski days on its own and shows your friends when you’re out skiing. Add ' +
+            name +
+            ' to compare days and find each other on the mountain.';
+          document.querySelectorAll('.add-label').forEach(function (element) {
+            element.textContent = 'Add ' + name;
+          });
+          document.getElementById('android-add').textContent = 'Add ' + name;
+        }
+
+        document.getElementById('code').textContent = code.slice(0, 4) + ' ' + code.slice(4);
+        document.getElementById('code-card').hidden = false;
+        document.getElementById('copy').addEventListener('click', function (event) {
+          var button = event.currentTarget;
+          navigator.clipboard.writeText(code).then(function () {
+            button.textContent = 'Copied';
+          });
+        });
+
+        var query = name ? '?name=' + encodeURIComponent(name) : '';
+        if (android) {
+          // Opens TwedeSki if it's installed. If not, Chrome goes to Google Play instead, and the
+          // referrer tells TwedeSki who to add once it's installed and set up.
+          var referrer = 'friend=' + code + (name ? '&name=' + encodeURIComponent(name) : '');
+          var play =
+            'https://play.google.com/store/apps/details?id=com.twedes.skiing&referrer=' + encodeURIComponent(referrer);
+          document.getElementById('android-add').href =
+            'intent://add/' + code + query + '#Intent;scheme=twedes;package=com.twedes.skiing;S.browser_fallback_url=' +
+            encodeURIComponent(play) + ';end';
+          document.getElementById('android').hidden = false;
+        } else if (apple) {
+          document.getElementById('iphone-add').href = 'twedes://add/' + code + query;
+          document.getElementById('iphone').hidden = false;
+        } else {
+          document.getElementById('computer').hidden = false;
+        }
+      })();
+    </script>
+  </body>
+</html>

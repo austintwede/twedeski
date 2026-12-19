@@ -107,3 +107,70 @@ footer {
   font-size: 14px;
   color: var(--muted);
 }
+[hidden] {
+  display: none !important;
+}
+/* Invite and password pages. */
+.button.big {
+  font-size: 19px;
+  padding: 14px 30px;
+}
+.button.secondary {
+  background: transparent;
+  color: var(--text);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.steps {
+  padding-left: 24px;
+}
+.steps li {
+  margin: 0 0 18px;
+}
+.steps .get {
+  margin: 10px 0 0;
+}
+.code-label {
+  margin: 0;
+}
+.code-value {
+  font: 700 30px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 3px;
+  margin: 2px 0 6px;
+}
+button.link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+form {
+  display: grid;
+  gap: 12px;
+  margin: 20px 0;
+}
+label {
+  font-weight: 600;
+}
+input[type='password'],
+input[type='text'] {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+}
+.check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 400;
+}
+.problem {
+  border-left: 4px solid var(--accent);
+  padding-left: 12px;
+}
